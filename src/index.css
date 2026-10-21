@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "PingFang SC", "Noto Sans SC", -apple-system, system-ui, sans-serif;
+
+  /* Neutral base so the photo stays the hero */
+  --color-cream: #faf6f0;
+  --color-ink: #2a2420;
+  --color-ink-soft: #5e544c;
+  --color-line: #e6ddd2;
+
+  /* Pastels, only for tray, cards and empty state */
+  --color-butter: #f6e7a8;
+  --color-sky: #cfe3f1;
+  --color-peach: #f7d9c9;
+
+  /* Actions: taken from the avatars' own palette */
+  --color-forest: #214238;
+  --color-brick: #9b3a28;
+}
+
+html,
+body,
+#root {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+@utility pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+@utility pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--color-forest);
+  outline-offset: 2px;
+}

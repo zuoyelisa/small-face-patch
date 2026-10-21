@@ -1,0 +1,50 @@
+[
+  {
+    "id": "1-into",
+    "name": "Into",
+    "expressions": [
+      {
+        "id": "default",
+        "src": "avatars/1-into/default.svg"
+      },
+      {
+        "id": "哭哭",
+        "src": "avatars/1-into/哭哭.svg"
+      },
+      {
+        "id": "搞笑",
+        "src": "avatars/1-into/搞笑.svg"
+      }
+    ]
+  },
+  {
+    "id": "2-mom",
+    "name": "妈妈",
+    "expressions": [
+      {
+        "id": "default",
+        "src": "avatars/2-mom/default.svg"
+      }
+    ]
+  },
+  {
+    "id": "3-daddy",
+    "name": "爸爸",
+    "expressions": [
+      {
+        "id": "default",
+        "src": "avatars/3-daddy/default.svg"
+      }
+    ]
+  },
+  {
+    "id": "4-others",
+    "name": "其他",
+    "expressions": [
+      {
+        "id": "default",
+        "src": "avatars/4-others/default.svg"
+      }
+    ]
+  }
+]
