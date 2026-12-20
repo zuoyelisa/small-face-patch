@@ -1,0 +1,10 @@
+[
+  { "id": "sunglasses", "name": "太阳眼镜", "src": "accessories/sunglasses.svg" },
+  { "id": "beanie", "name": "毛线帽", "src": "accessories/beanie.svg" },
+  { "id": "bowtie", "name": "领结", "src": "accessories/bowtie.svg" },
+  { "id": "hairbow", "name": "蝴蝶发饰", "src": "accessories/hairbow.svg" },
+  { "id": "hat-orange", "name": "橙色遮阳帽", "src": "accessories/hat-orange.svg" },
+  { "id": "hat-green", "name": "遮阳帽青色", "src": "accessories/hat-green.svg" },
+  { "id": "scarf-straight", "name": "围巾 · 横款", "src": "accessories/scarf-straight.svg" },
+  { "id": "scarf-drape", "name": "围巾 · 垂带款", "src": "accessories/scarf-drape.svg" }
+]

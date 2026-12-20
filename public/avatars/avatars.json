@@ -12,8 +12,16 @@
         "src": "avatars/1-into/哭哭.svg"
       },
       {
+        "id": "惊讶",
+        "src": "avatars/1-into/惊讶.svg"
+      },
+      {
         "id": "搞笑",
         "src": "avatars/1-into/搞笑.svg"
+      },
+      {
+        "id": "生气",
+        "src": "avatars/1-into/生气.svg"
       }
     ]
   },
@@ -24,6 +32,22 @@
       {
         "id": "default",
         "src": "avatars/2-mom/default.svg"
+      },
+      {
+        "id": "哭哭",
+        "src": "avatars/2-mom/哭哭.svg"
+      },
+      {
+        "id": "惊讶",
+        "src": "avatars/2-mom/惊讶.svg"
+      },
+      {
+        "id": "搞笑",
+        "src": "avatars/2-mom/搞笑.svg"
+      },
+      {
+        "id": "生气",
+        "src": "avatars/2-mom/生气.svg"
       }
     ]
   },
@@ -34,6 +58,22 @@
       {
         "id": "default",
         "src": "avatars/3-daddy/default.svg"
+      },
+      {
+        "id": "哭哭",
+        "src": "avatars/3-daddy/哭哭.svg"
+      },
+      {
+        "id": "惊讶",
+        "src": "avatars/3-daddy/惊讶.svg"
+      },
+      {
+        "id": "搞笑",
+        "src": "avatars/3-daddy/搞笑.svg"
+      },
+      {
+        "id": "生气",
+        "src": "avatars/3-daddy/生气.svg"
       }
     ]
   },
@@ -44,6 +84,22 @@
       {
         "id": "default",
         "src": "avatars/4-others/default.svg"
+      },
+      {
+        "id": "哭哭",
+        "src": "avatars/4-others/哭哭.svg"
+      },
+      {
+        "id": "惊讶",
+        "src": "avatars/4-others/惊讶.svg"
+      },
+      {
+        "id": "搞笑",
+        "src": "avatars/4-others/搞笑.svg"
+      },
+      {
+        "id": "生气",
+        "src": "avatars/4-others/生气.svg"
       }
     ]
   }

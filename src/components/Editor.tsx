@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Konva from 'konva'
 import { Stage, Layer, Image as KonvaImage, Transformer } from 'react-konva'
-import type { Character, Expression, Photo, Sticker } from '../types'
+import type { Accessory, Character, Expression, Photo, Sticker } from '../types'
 import { loadAvatar } from '../lib/image'
+import { placementFor } from '../lib/accessories'
 import { canShareFiles, exportStage, shareFile } from '../lib/export'
 import { addRecent, type RecentItem } from '../lib/recent'
 import { readJSON, writeJSON } from '../lib/storage'
+import AccessoryTray from './AccessoryTray'
 import AvatarTray from './AvatarTray'
 import SavePreview from './SavePreview'
 import StickerNode from './StickerNode'
@@ -16,17 +18,20 @@ Konva.hitOnDragEnabled = true
 
 const HINT_KEY = 'facemask.hintSeen'
 const MAX_UNDO = 30
+/** A new accessory placed without a face is this fraction of the photo's width. */
+const LOOSE_ACCESSORY_SCALE = 0.3
 
 type Props = {
   photo: Photo
   characters: Character[]
+  accessories: Accessory[]
   onBack: () => void
   onExported: (recent: RecentItem[]) => void
 }
 
 type Pinch = { dist: number; angle: number; start: Sticker }
 
-export default function Editor({ photo, characters, onBack, onExported }: Props) {
+export default function Editor({ photo, characters, accessories, onBack, onExported }: Props) {
   const [stickers, setStickers] = useState<Sticker[]>([])
   const [past, setPast] = useState<Sticker[][]>([])
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
@@ -41,7 +46,7 @@ export default function Editor({ photo, characters, onBack, onExported }: Props)
   const stageRef = useRef<Konva.Stage>(null)
   const handlesLayerRef = useRef<Konva.Layer>(null)
   const transformerRef = useRef<Konva.Transformer>(null)
-  const nodes = useRef(new Map<string, Konva.Image>())
+  const nodes = useRef(new Map<string, Konva.Group>())
   const stickersRef = useRef(stickers)
   const pinch = useRef<Pinch | null>(null)
   const nextKey = useRef(1)
@@ -83,7 +88,7 @@ export default function Editor({ photo, characters, onBack, onExported }: Props)
     return () => clearTimeout(timer)
   }, [toast])
 
-  function register(key: string, node: Konva.Image | null) {
+  function register(key: string, node: Konva.Group | null) {
     if (node) nodes.current.set(key, node)
     else nodes.current.delete(key)
   }
@@ -123,6 +128,7 @@ export default function Editor({ photo, characters, onBack, onExported }: Props)
       ...list,
       {
         key,
+        kind: 'face',
         characterId: character.id,
         src: expression.src,
         x: photo.width / 2 + nudge,
@@ -134,6 +140,58 @@ export default function Editor({ photo, characters, onBack, onExported }: Props)
     ])
     setSelectedKey(key)
     if (!readJSON(HINT_KEY, false)) setShowHint(true)
+  }
+
+  /** Adds an accessory: worn at its usual spot if a face is selected, otherwise placed in the middle of the photo. */
+  function addAccessory(acc: Accessory) {
+    remember()
+    const key = `s${nextKey.current++}`
+    const face = selected?.kind === 'face' ? selected : undefined
+    let sticker: Sticker
+
+    if (face) {
+      const place = placementFor(acc.id)
+      const size = face.width * place.w
+      // Offset from the face's centre, turned with the face.
+      const dx = (place.x - 0.5) * face.width
+      const dy = (place.y - 0.5) * face.height
+      const rad = (face.rotation * Math.PI) / 180
+      sticker = {
+        key,
+        kind: 'accessory',
+        accessoryId: acc.id,
+        src: acc.src,
+        x: face.x + dx * Math.cos(rad) - dy * Math.sin(rad),
+        y: face.y + dx * Math.sin(rad) + dy * Math.cos(rad),
+        width: size,
+        height: size,
+        rotation: face.rotation,
+      }
+    } else {
+      const size = photo.width * LOOSE_ACCESSORY_SCALE
+      const nudge = (stickersRef.current.length % 5) * size * 0.25
+      sticker = {
+        key,
+        kind: 'accessory',
+        accessoryId: acc.id,
+        src: acc.src,
+        x: photo.width / 2 + nudge,
+        y: photo.height / 2 + nudge,
+        width: size,
+        height: size,
+        rotation: 0,
+      }
+    }
+
+    setStickers((list) => [...list, sticker])
+    setSelectedKey(key)
+  }
+
+  /** Changes the selected sticker's size, angle or direction. */
+  function adjustSelected(change: (s: Sticker) => Partial<Sticker>) {
+    if (!selected) return
+    remember()
+    update(selected.key, change(selected))
   }
 
   function removeSelected() {
@@ -306,21 +364,42 @@ export default function Editor({ photo, characters, onBack, onExported }: Props)
         )}
       </div>
 
-      <div className="flex min-h-14 items-center justify-center px-4">
+      <div className="flex min-h-14 flex-wrap items-center justify-center gap-2 px-4 py-1">
         {selected ? (
-          <button
-            type="button"
-            onClick={removeSelected}
-            className="min-h-11 rounded-full border-2 border-brick px-5 text-base font-medium text-brick"
-          >
-            移除图片选中头像
-          </button>
+          <>
+            {selected.kind === 'accessory' && (
+              <>
+                <ActionButton onClick={() => adjustSelected((s) => ({ width: Math.max(8, s.width * 1.15), height: Math.max(8, s.height * 1.15) }))}>
+                  变大
+                </ActionButton>
+                <ActionButton onClick={() => adjustSelected((s) => ({ width: Math.max(8, s.width / 1.15), height: Math.max(8, s.height / 1.15) }))}>
+                  变小
+                </ActionButton>
+                <ActionButton onClick={() => adjustSelected((s) => ({ rotation: s.rotation - 15 }))}>左转</ActionButton>
+                <ActionButton onClick={() => adjustSelected((s) => ({ rotation: s.rotation + 15 }))}>右转</ActionButton>
+                <ActionButton onClick={() => adjustSelected((s) => ({ flipX: !s.flipX }))}>左右翻转</ActionButton>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={removeSelected}
+              className="min-h-11 rounded-full border-2 border-brick px-5 text-base font-medium text-brick"
+            >
+              移除选中的{selected.kind === 'face' ? '头像' : '饰品'}
+            </button>
+          </>
         ) : (
           <p className="text-base text-ink-soft">
-            {stickers.length ? '点一下头像可以调整' : '点下面的头像，贴到脸上'}
+            {stickers.length ? '点一下头像或饰品可以调整' : '点下面的头像或饰品，贴到照片上'}
           </p>
         )}
       </div>
+
+      {accessories.length > 0 && (
+        <div className="pb-2 pt-2">
+          <AccessoryTray accessories={accessories} onPick={addAccessory} />
+        </div>
+      )}
 
       <AvatarTray characters={characters} onPick={pick} />
 
@@ -341,5 +420,17 @@ export default function Editor({ photo, characters, onBack, onExported }: Props)
 
       {previewFile && <SavePreview file={previewFile} onClose={closePreview} />}
     </div>
+  )
+}
+
+function ActionButton({ onClick, children }: { onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="min-h-11 rounded-full border-2 border-forest px-4 text-base font-medium text-forest"
+    >
+      {children}
+    </button>
   )
 }
